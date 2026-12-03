@@ -1,25 +1,39 @@
 import pandas as pd
-import pytest
 
 from automotive_sensor_analyzer.analyzer import (
-    calculate_statistics,
+    get_statistics,
     detect_anomalies,
 )
 
 
-def test_calculate_statistics():
-    data = pd.Series([10, 20, 30])
+def test_get_statistics():
+    data = pd.DataFrame({
+        "speed": [10, 20, 30],
+        "temperature": [50, 60, 70],
+    })
 
-    result = calculate_statistics(data)
+    result = get_statistics(data)
 
-    assert result["mean"] == pytest.approx(20)
-    assert result["min"] == 10
-    assert result["max"] == 30
+    assert result.loc["mean", "speed"] == 20
+    assert result.loc["min", "speed"] == 10
+    assert result.loc["max", "speed"] == 30
 
 
 def test_detect_anomalies():
-    data = pd.Series([10, 11, 10, 12, 100])
+    data = pd.DataFrame({
+        "temperature": [10, 11, 10, 12, 1000],
+    })
+
+    result = detect_anomalies(data, z_threshold=1.5)
+
+    assert result.loc[4, "temperature"] == True
+
+
+def test_empty_numeric_data():
+    data = pd.DataFrame({
+        "status": ["OK", "OK", "ERROR"],
+    })
 
     result = detect_anomalies(data)
 
-    assert len(result) > 0
+    assert result.empty
